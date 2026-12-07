@@ -7,13 +7,11 @@ public abstract class Anomalia {
 
     private int id;
     private String nombreColoquial;
-    private String lugarPrimRetro;
     private int anioPrimRetro;
 
     public Anomalia(int id, String nombreColoquial, String lugarPrimRetro, int anioPrimRetro) {
         this.id = id;
         this.nombreColoquial = nombreColoquial;
-        this.lugarPrimRetro = lugarPrimRetro;
         this.anioPrimRetro = anioPrimRetro;
     }
 
