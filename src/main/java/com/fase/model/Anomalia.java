@@ -9,16 +9,15 @@ public abstract class Anomalia {
     private String nombreColoquial;
     private int anioPrimRetro;
 
-    public Anomalia(int id, String nombreColoquial, String lugarPrimRetro, int anioPrimRetro) {
+    public Anomalia(int id, String nombreColoquial, int anioPrimRetro) {
         this.id = id;
         this.nombreColoquial = nombreColoquial;
         this.anioPrimRetro = anioPrimRetro;
     }
 
 
-    protected Anomalia (String nombreColoquial, String lugarPrimRetro, int anioPrimRetro) {
+    protected Anomalia (String nombreColoquial, int anioPrimRetro) {
         setNombreColoquial(nombreColoquial);
-        setLugarPrimRetro(lugarPrimRetro);
         setAnioPrimRetro(anioPrimRetro);
     }
 
@@ -36,14 +35,6 @@ public abstract class Anomalia {
 
     public void setNombreColoquial(String nombreColoquial) {
         this.nombreColoquial = nombreColoquial;
-    }
-
-    public String getLugarPrimRetro() {
-        return lugarPrimRetro;
-    }
-
-    public void setLugarPrimRetro(String lugarPrimRetro) {
-        this.lugarPrimRetro = lugarPrimRetro;
     }
 
     public int getAnioPrimRetro() {
