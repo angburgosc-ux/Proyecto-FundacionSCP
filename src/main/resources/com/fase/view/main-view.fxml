@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.fase.controller.MainController"
+      spacing="12" prefWidth="980" prefHeight="560" stylesheets="@styles.css">
+    <padding>
+        <Insets top="16" right="16" bottom="16" left="16"/>
+    </padding>
+
+    <Label text="Fundación SCP — Registro de anomalías" styleClass="titulo"/>
+
+    <!-- Búsqueda (RF3) -->
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <Label text="Buscar"/>
+        <TextField fx:id="txtBuscar" promptText="Código SCP o nombre del sitio" HBox.hgrow="ALWAYS"/>
+    </HBox>
+
+    <!-- Tabla de anomalías (RF2) -->
+    <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="colCodigo" text="Código" prefWidth="90"/>
+            <TableColumn fx:id="colTipo" text="Clase" prefWidth="80"/>
+            <TableColumn fx:id="colNombre" text="Nombre coloquial" prefWidth="200"/>
+            <TableColumn fx:id="colSitio" text="Sitio de contención" prefWidth="180"/>
+            <TableColumn fx:id="colEstado" text="Estado" prefWidth="140"/>
+            <TableColumn fx:id="colCosto" text="Costo mensual" prefWidth="140"/>
+        </columns>
+    </TableView>
+
+    <!-- Botones (RF1, RF4, RF5) -->
+    <HBox spacing="8">
+        <Button text="Nueva anomalía" styleClass="btn-nuevo" onAction="#onNuevo"/>
+        <Button text="Editar" styleClass="btn-editar" onAction="#onEditar"/>
+        <Button text="Eliminar" styleClass="btn-eliminar" onAction="#onEliminar"/>
+    </HBox>
+
+    <!-- Área de mensajes -->
+    <Label fx:id="lblMensaje" maxWidth="Infinity" minHeight="34" wrapText="true"/>
+</VBox>
