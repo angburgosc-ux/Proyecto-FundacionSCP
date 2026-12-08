@@ -1,0 +1,106 @@
+/* Hoja de estilos de la aplicación Fundación SCP (RF7).
+   Basada en el style.css de la guía 1-A de EA3, con colores grises y rojos
+   para que se parezca a un archivo de la Fundación. */
+
+.root {
+    -fx-background-color: #ECEFF1;
+    -fx-font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+    -fx-font-size: 13px;
+}
+
+.titulo {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #263238;
+}
+
+.seccion {
+    -fx-font-weight: bold;
+    -fx-text-fill: #B71C1C;
+}
+
+.label {
+    -fx-text-fill: #37474F;
+}
+
+.text-field, .combo-box {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #B0BEC5;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+
+.text-field:focused {
+    -fx-border-color: #B71C1C;
+}
+
+.table-view {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #B0BEC5;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #263238;
+}
+
+.table-view .column-header, .table-view .filler {
+    -fx-background-color: transparent;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: #F5F5F5;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #FFCDD2;
+}
+
+.table-row-cell:selected .text {
+    -fx-fill: #B71C1C;
+}
+
+.button {
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.btn-nuevo {
+    -fx-background-color: #263238;
+    -fx-text-fill: #FFFFFF;
+}
+
+.btn-nuevo:hover {
+    -fx-background-color: #455A64;
+}
+
+.btn-editar {
+    -fx-background-color: #CFD8DC;
+    -fx-text-fill: #263238;
+}
+
+.btn-editar:hover {
+    -fx-background-color: #B0BEC5;
+}
+
+.btn-eliminar {
+    -fx-background-color: #FFCDD2;
+    -fx-text-fill: #B71C1C;
+}
+
+.btn-eliminar:hover {
+    -fx-background-color: #EF9A9A;
+}
+
+.btn-cancelar {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #37474F;
+    -fx-border-color: #B0BEC5;
+    -fx-border-radius: 6;
+}

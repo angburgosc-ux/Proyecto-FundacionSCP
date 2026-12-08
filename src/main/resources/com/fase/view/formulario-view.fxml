@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.fase.controller.FormularioController"
+      spacing="10" prefWidth="460" stylesheets="@styles.css">
+    <padding>
+        <Insets top="16" right="16" bottom="16" left="16"/>
+    </padding>
+
+    <Label text="Datos de la anomalía" styleClass="titulo"/>
+
+    <!-- Datos comunes a todas las clases -->
+    <GridPane hgap="10" vgap="8">
+        <columnConstraints>
+            <ColumnConstraints minWidth="150"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+        </columnConstraints>
+        <Label text="Clase" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="cbTipo" promptText="Seleccione" maxWidth="Infinity"
+                  GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+        <Label text="Código" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <TextField fx:id="txtCodigo" promptText="SCP-089" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+        <Label text="Nombre coloquial" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+        <TextField fx:id="txtNombre" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+        <Label text="Año de ingreso" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+        <TextField fx:id="txtAnio" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+        <Label text="Celda (1 a 500)" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+        <TextField fx:id="txtCelda" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+        <Label text="Sitio de contención" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="cbSitio" promptText="Seleccione" maxWidth="Infinity"
+                  GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+        <Label text="Estado" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="cbEstado" maxWidth="Infinity" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+    </GridPane>
+
+    <!-- Datos propios de Safe -->
+    <Separator/>
+    <Label text="Datos Safe" styleClass="seccion"/>
+    <GridPane hgap="10" vgap="8">
+        <columnConstraints>
+            <ColumnConstraints minWidth="150"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+        </columnConstraints>
+        <Label text="Tipo de almacenamiento" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="cbAlmacenamiento" promptText="Seleccione" maxWidth="Infinity"
+                  GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+        <Label text="Inspecciones al mes" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <TextField fx:id="txtInspecciones" promptText="1 a 4" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+    </GridPane>
+
+    <!-- Datos propios de Euclid -->
+    <Separator/>
+    <Label text="Datos Euclid" styleClass="seccion"/>
+    <CheckBox fx:id="chkContenida" text="Está contenida actualmente"/>
+    <GridPane hgap="10" vgap="8">
+        <columnConstraints>
+            <ColumnConstraints minWidth="150"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+        </columnConstraints>
+        <Label text="Intentos de brecha" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <TextField fx:id="txtIntentos" promptText="0 a 100" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+    </GridPane>
+
+    <!-- Datos propios de Keter -->
+    <Separator/>
+    <Label text="Datos Keter" styleClass="seccion"/>
+    <GridPane hgap="10" vgap="8">
+        <columnConstraints>
+            <ColumnConstraints minWidth="150"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+        </columnConstraints>
+        <Label text="Nivel de amenaza" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <TextField fx:id="txtNivel" promptText="1 a 5" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+        <Label text="Brechas históricas" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <TextField fx:id="txtBrechas" promptText="0 a 50" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+    </GridPane>
+
+    <Separator/>
+    <HBox spacing="8">
+        <Button fx:id="btnGuardar" text="Guardar" styleClass="btn-nuevo" defaultButton="true" onAction="#onGuardar"/>
+        <Button fx:id="btnCancelar" text="Cancelar" styleClass="btn-cancelar" onAction="#onCancelar"/>
+    </HBox>
+
+    <Label fx:id="lblMensaje" maxWidth="Infinity" minHeight="34" wrapText="true"/>
+</VBox>
