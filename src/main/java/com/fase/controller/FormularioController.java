@@ -1,5 +1,7 @@
 package com.fase.controller;
 
+import com.fase.dao.AnomaliaDAO;
+import com.fase.dao.AnomaliaDAOimpl;
 import com.fase.model.Anomalia;
 import com.fase.model.Euclid;
 import com.fase.model.Keter;
@@ -18,7 +20,10 @@ import javafx.stage.Stage;
  * Por ahora solo arma el objeto con los datos comunes (nombre, año y celda) y los de
  * las clases hijas; el código, el sitio y el estado se van a guardar cuando estén en la clase Anomalia.
  */
+
 public class FormularioController {
+
+
 
     @FXML private ComboBox<String> cbTipo;
     @FXML private TextField txtCodigo;

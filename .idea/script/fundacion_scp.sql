@@ -28,13 +28,12 @@ CREATE TABLE tipo_anomalia (
                                nombre_coloquial      VARCHAR(40)      NOT NULL,
                                anio_primer_registro  INT              NOT NULL,
                                celda_contencion      INT              NOT NULL,
-                               tipo_almacenamiento   VARCHAR(30)      NOT NULL,
-                               inspeccion_mes        INT              NOT NULL,
-                               conten_actual         BOOLEAN          NOT NULL,
-                               intentos_brecha       INT              NOT NULL,
-                               nivel_amenaza         INT              NOT NULL,
-                               brecha_historica      INT              NOT NULL,
-
+                               tipo_almacenamiento   VARCHAR(30)      NULL,
+                               inspeccion_mes        INT              NULL,
+                               conten_actual         BOOLEAN          NULL,
+                               intentos_brecha       INT              NULL,
+                               nivel_amenaza         INT              NULL,
+                               brecha_historica      INT              NULL,
 -- Aqui esta la PRIMARY KEY heredada de la tabla anomalia
 -- y la FOREIGN KEY que es la id propia de la tabla tipo_anomalia
 
@@ -46,7 +45,7 @@ CREATE TABLE tipo_anomalia (
                                CONSTRAINT re_anio_primer_registro CHECK (anio_primer_registro BETWEEN 1900 AND 2026),
                                CONSTRAINT re_celda_contencion CHECK (celda_contencion BETWEEN 1 AND 500),
                                CONSTRAINT re_tipo_almacenamiento CHECK (tipo_almacenamiento IN ('Caja de seguridad',
-                                                                                                'Camara sellada',
+                                                                                                'Cámara sellada',
                                                                                                 'Casillero')),
                                CONSTRAINT re_inspeccion_mes CHECK (inspeccion_mes BETWEEN 1 AND 4),
                                CONSTRAINT re_intentos_brecha CHECK (intentos_brecha BETWEEN 0 AND 100),
