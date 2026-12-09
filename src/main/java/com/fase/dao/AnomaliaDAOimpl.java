@@ -78,9 +78,15 @@ public class AnomaliaDAOimpl implements AnomaliaDAO
                             rs.getInt("brecha_historica")
                     );
 
-                }
-                anomalia.setId(id);
-                lista.add(anomalia);
+
+
+            } else {
+                throw new SQLException("Tipo de anomalía desconocido: " + idTipo);
+            }
+
+            anomalia.setId(id);
+            lista.add(anomalia);
+
             }
             return lista;
 
@@ -102,10 +108,7 @@ public class AnomaliaDAOimpl implements AnomaliaDAO
 
         try (Connection conn = ConexionBD.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-/*Si es Cocinero: rellena los parámetros 1 al 7 con sus datos y deja el parámetro 8
-(atiende_autoservicio) explícitamente en NULL usando ps.setNull(8, Types.BOOLEAN).
-Si es Cajero: rellena sus datos y pone en NULL las columnas exclusivas de cocinero
-(parámetros 5, 6 y 7).*/
+
             if (anomalia instanceof Safe safe) {
                 ps.setInt(1, TIPO_SAFE);
                 ps.setString(2, safe.getNombreColoquial());
@@ -144,9 +147,7 @@ Si es Cajero: rellena sus datos y pone en NULL las columnas exclusivas de cocine
                 ps.setInt(10, keter.getBrechasHistoricas());
 
             }
-/*Ejecución y captura del ID: ps.executeUpdate() ejecuta el INSERT en la base de datos.
-ps.getGeneratedKeys() lee el nuevo ID generado y se lo asigna al objeto en memoria
-mediante empleado.setId(keys.getInt(1))*/
+
             ps.executeUpdate();
 
             try (ResultSet keys = ps.getGeneratedKeys()) {
@@ -221,10 +222,7 @@ mediante empleado.setId(keys.getInt(1))*/
     @Override
     public void eliminar(int id) throws PersistenciaException
     {
-        /*eliminar(int id) — Borrado (DELETE) Borra un registro de la base de datos
-        de forma directa. Recibe únicamente el id del empleado. Asigna ese número al
-        único parámetro ? de la sentencia DELETE FROM empleado_fondo WHERE id = ?.
-        Ejecuta ps.executeUpdate() para confirmar el borrado.*/
+
         String sql = "DELETE FROM tipo_anomalia WHERE id = ?";
         try (Connection conn = ConexionBD.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
