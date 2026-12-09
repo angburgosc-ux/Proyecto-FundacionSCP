@@ -4,12 +4,14 @@ package com.fase.model;
  * Anomalía de clase Keter: muy difícil de contener y peligrosa.
  * Costo mensual: base de $3.000.000 + $500.000 por cada nivel de amenaza
  * + $200.000 por cada brecha histórica.
+ * Requiere alerta de brecha si su nivel de amenaza es 4 o 5.
  */
-public class Keter extends Anomalia {
+public class Keter extends Anomalia implements AlertaBrecha {
 
     public static final String TIPO = "Keter";
     public static final int NIVEL_MINIMO = 1;
     public static final int NIVEL_MAXIMO = 5;
+    public static final int NIVEL_PARA_ALERTA = 4;
     public static final int BRECHAS_MINIMAS = 0;
     public static final int BRECHAS_MAXIMAS = 50;
 
@@ -56,5 +58,10 @@ public class Keter extends Anomalia {
     @Override
     public double calcularCostoMantencionMensual() {
         return COSTO_BASE + nivelAmenaza * COSTO_POR_NIVEL + brechasHistoricas * COSTO_POR_BRECHA;
+    }
+
+    @Override
+    public boolean requiereAlertaBrecha() {
+        return nivelAmenaza >= NIVEL_PARA_ALERTA;
     }
 }
