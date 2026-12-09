@@ -78,9 +78,9 @@ public class AnomaliaDAOimpl implements AnomaliaDAO
                             rs.getInt("brecha_historica")
                     );
 
+                } else {
+                    throw new SQLException("Tipo de anomalía desconocido: " + idTipo);
                 }
-                anomalia.setId(id);
-                lista.add(anomalia);
             }
             return lista;
 
