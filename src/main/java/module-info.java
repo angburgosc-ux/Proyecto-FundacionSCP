@@ -5,6 +5,7 @@ module com.fase {
     requires org.controlsfx.controls;
     requires com.dlsc.formsfx;
     requires net.synedra.validatorfx;
+    requires java.sql;
 
     opens com.fase.controller to javafx.fxml;
     exports com.fase;
