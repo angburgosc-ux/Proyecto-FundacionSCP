@@ -15,8 +15,8 @@ import javafx.stage.Stage;
 
 /**
  * Controlador de la vista secundaria (formulario para registrar una anomalía).
- * Por ahora solo arma el objeto con los datos de las clases hijas; el código,
- * la celda, el sitio y el estado se van a guardar cuando estén en la clase Anomalia.
+ * Por ahora solo arma el objeto con los datos comunes (nombre, año y celda) y los de
+ * las clases hijas; el código, el sitio y el estado se van a guardar cuando estén en la clase Anomalia.
  */
 public class FormularioController {
 
@@ -88,18 +88,19 @@ public class FormularioController {
         }
         String nombre = txtNombre.getText();
         int anio = leerEntero(txtAnio.getText(), "El año de ingreso debe ser un número entero.");
+        int celda = leerEntero(txtCelda.getText(), "La celda de contención debe ser un número entero.");
 
         if (Safe.TIPO.equals(tipo)) {
             int inspecciones = leerEntero(txtInspecciones.getText(), "Las inspecciones deben ser un número entero.");
-            return new Safe(nombre, anio, cbAlmacenamiento.getValue(), inspecciones);
+            return new Safe(nombre, anio, celda, cbAlmacenamiento.getValue(), inspecciones);
         }
         if (Euclid.TIPO.equals(tipo)) {
             int intentos = leerEntero(txtIntentos.getText(), "Los intentos de brecha deben ser un número entero.");
-            return new Euclid(nombre, anio, chkContenida.isSelected(), intentos);
+            return new Euclid(nombre, anio, celda, chkContenida.isSelected(), intentos);
         }
         int nivel = leerEntero(txtNivel.getText(), "El nivel de amenaza debe ser un número entero.");
         int brechas = leerEntero(txtBrechas.getText(), "Las brechas históricas deben ser un número entero.");
-        return new Keter(nombre, anio, nivel, brechas);
+        return new Keter(nombre, anio, celda, nivel, brechas);
     }
 
     private int leerEntero(String texto, String mensajeError) {

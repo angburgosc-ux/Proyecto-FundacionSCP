@@ -20,8 +20,8 @@ public class Keter extends Anomalia {
     private int nivelAmenaza;
     private int brechasHistoricas;
 
-    public Keter(String nombreColoquial, int anioPrimRetro, int nivelAmenaza, int brechasHistoricas) {
-        super(nombreColoquial, anioPrimRetro);
+    public Keter(String nombreColoquial, int anioPrimRetro, int celContencion, int nivelAmenaza, int brechasHistoricas) {
+        super(nombreColoquial, anioPrimRetro, celContencion);
         setNivelAmenaza(nivelAmenaza);
         setBrechasHistoricas(brechasHistoricas);
     }

@@ -18,8 +18,8 @@ public class Euclid extends Anomalia {
     private boolean contenidaActualmente;
     private int intentosBrecha;
 
-    public Euclid(String nombreColoquial, int anioPrimRetro, boolean contenidaActualmente, int intentosBrecha) {
-        super(nombreColoquial, anioPrimRetro);
+    public Euclid(String nombreColoquial, int anioPrimRetro, int celContencion, boolean contenidaActualmente, int intentosBrecha) {
+        super(nombreColoquial, anioPrimRetro, celContencion);
         this.contenidaActualmente = contenidaActualmente;
         setIntentosBrecha(intentosBrecha);
     }

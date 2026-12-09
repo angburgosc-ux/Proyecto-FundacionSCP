@@ -8,17 +8,13 @@ public abstract class Anomalia {
     private int id;
     private String nombreColoquial;
     private int anioPrimRetro;
-
-    public Anomalia(int id, String nombreColoquial, int anioPrimRetro) {
-        this.id = id;
-        this.nombreColoquial = nombreColoquial;
-        this.anioPrimRetro = anioPrimRetro;
-    }
+    private int celContencion;
 
 
-    protected Anomalia (String nombreColoquial, int anioPrimRetro) {
+    protected Anomalia(String nombreColoquial, int anioPrimRetro, int celContencion) {
         setNombreColoquial(nombreColoquial);
         setAnioPrimRetro(anioPrimRetro);
+        setCelContencion(celContencion);
     }
 
     public int getId() {
@@ -26,6 +22,9 @@ public abstract class Anomalia {
     }
 
     public void setId(int id) {
+        if (id < 0) {
+            throw new IllegalArgumentException("El identificador no puede ser un numero negativo.");
+        }
         this.id = id;
     }
 
@@ -34,6 +33,9 @@ public abstract class Anomalia {
     }
 
     public void setNombreColoquial(String nombreColoquial) {
+        if (nombreColoquial == null) {
+            throw new IllegalArgumentException("El nombre no puede estar vacio.");
+        }
         this.nombreColoquial = nombreColoquial;
     }
 
@@ -42,7 +44,22 @@ public abstract class Anomalia {
     }
 
     public void setAnioPrimRetro(int anioPrimRetro) {
+        if (anioPrimRetro < 1900 || anioPrimRetro > 2026) {
+            throw new IllegalArgumentException("La fecha del ingreso debe estar entre los años de 1900 a 2026");
+        }
         this.anioPrimRetro = anioPrimRetro;
+    }
+
+
+    public int getCelContencion() {
+        return celContencion;
+    }
+
+    public void setCelContencion(int celContencion) {
+        if (celContencion < CELDACONTENCION_MINIMA || celContencion > CELDACONTENCION_MAXIMA) {
+            throw new IllegalArgumentException("El numero de celdas de contencion debe ser entre 0 y 500.");
+        }
+        this.celContencion = celContencion;
     }
 
     /** @return aqui me se asignara si es de la clase Safe,Euclid o Keter */
