@@ -2,7 +2,7 @@ package com.fase.model;
 
 public abstract class Anomalia {
 
-    public static final int CELDACONTENCION_MINIMA = 0;
+    public static final int CELDACONTENCION_MINIMA = 1;
     public static final int CELDACONTENCION_MAXIMA= 500;
 
     private int id;
@@ -33,10 +33,10 @@ public abstract class Anomalia {
     }
 
     public void setNombreColoquial(String nombreColoquial) {
-        if (nombreColoquial == null) {
+        if (nombreColoquial == null || nombreColoquial.isBlank()) {
             throw new IllegalArgumentException("El nombre no puede estar vacio.");
         }
-        this.nombreColoquial = nombreColoquial;
+        this.nombreColoquial = nombreColoquial.trim();
     }
 
     public int getAnioPrimRetro() {
@@ -57,7 +57,7 @@ public abstract class Anomalia {
 
     public void setCelContencion(int celContencion) {
         if (celContencion < CELDACONTENCION_MINIMA || celContencion > CELDACONTENCION_MAXIMA) {
-            throw new IllegalArgumentException("El numero de celdas de contencion debe ser entre 0 y 500.");
+            throw new IllegalArgumentException("El numero de celdas de contencion debe ser entre 1 y 500.");
         }
         this.celContencion = celContencion;
     }
