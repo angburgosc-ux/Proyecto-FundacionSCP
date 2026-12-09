@@ -146,6 +146,8 @@ public class AnomaliaDAOimpl implements AnomaliaDAO
                 ps.setInt(9, keter.getNivelAmenaza());
                 ps.setInt(10, keter.getBrechasHistoricas());
 
+            } else {
+                throw new IllegalArgumentException("Tipo de anomalía no válido.");
             }
 
             ps.executeUpdate();
@@ -212,6 +214,9 @@ public class AnomaliaDAOimpl implements AnomaliaDAO
                 ps.setInt(9, keter.getNivelAmenaza());
                 ps.setInt(10, keter.getBrechasHistoricas());
 
+            }
+            else {
+                throw new IllegalArgumentException("Tipo de anomalía no válido.");
             }
             ps.setInt(11, anomalia.getId());
             ps.executeUpdate();
