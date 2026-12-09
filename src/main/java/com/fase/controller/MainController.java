@@ -1,6 +1,8 @@
 package com.fase.controller;
 
 import com.fase.App;
+import com.fase.dao.AnomaliaDAO;
+import com.fase.dao.AnomaliaDAOimpl;
 import com.fase.model.Anomalia;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -22,7 +24,7 @@ import java.util.Locale;
  * Mientras no tengamos el DAO, las anomalías se guardan solo en una lista en memoria.
  */
 public class MainController {
-
+    private final AnomaliaDAO dao = new AnomaliaDAOimpl();
     private static final Locale LOCALE_CL = Locale.forLanguageTag("es-CL");
 
     @FXML private TextField txtBuscar;
