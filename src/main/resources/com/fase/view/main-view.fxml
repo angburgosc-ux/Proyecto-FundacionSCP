@@ -11,7 +11,7 @@
 
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.fase.controller.MainController"
-      spacing="12" prefWidth="980" prefHeight="560" stylesheets="@styles.css">
+      spacing="12" prefWidth="1080" prefHeight="560" stylesheets="@styles.css">
     <padding>
         <Insets top="16" right="16" bottom="16" left="16"/>
     </padding>
@@ -32,7 +32,8 @@
             <TableColumn fx:id="colNombre" text="Nombre coloquial" prefWidth="200"/>
             <TableColumn fx:id="colSitio" text="Sitio de contención" prefWidth="180"/>
             <TableColumn fx:id="colEstado" text="Estado" prefWidth="140"/>
-            <TableColumn fx:id="colCosto" text="Costo mensual" prefWidth="140"/>
+            <TableColumn fx:id="colCosto" text="Costo mensual" prefWidth="130"/>
+            <TableColumn fx:id="colAlerta" text="Alerta de brecha" prefWidth="110"/>
         </columns>
     </TableView>
 
