@@ -14,78 +14,102 @@
 
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.fase.controller.FormularioController"
-      spacing="10" prefWidth="460" stylesheets="@styles.css">
+      spacing="10" prefWidth="880" stylesheets="@styles.css">
     <padding>
         <Insets top="16" right="16" bottom="16" left="16"/>
     </padding>
 
     <Label text="Datos de la anomalía" styleClass="titulo"/>
 
-    <!-- Datos comunes a todas las clases -->
-    <GridPane hgap="10" vgap="8">
-        <columnConstraints>
-            <ColumnConstraints minWidth="150"/>
-            <ColumnConstraints hgrow="ALWAYS"/>
-        </columnConstraints>
-        <Label text="Clase" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-        <ComboBox fx:id="cbTipo" promptText="Seleccione" maxWidth="Infinity"
-                  GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-        <Label text="Código" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-        <TextField fx:id="txtCodigo" promptText="SCP-089" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-        <Label text="Nombre coloquial" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-        <TextField fx:id="txtNombre" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
-        <Label text="Año de ingreso" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-        <TextField fx:id="txtAnio" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
-        <Label text="Celda (1 a 500)" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
-        <TextField fx:id="txtCelda" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
-        <Label text="Sitio de contención" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
-        <ComboBox fx:id="cbSitio" promptText="Seleccione" maxWidth="Infinity"
-                  GridPane.rowIndex="5" GridPane.columnIndex="1"/>
-        <Label text="Estado" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
-        <ComboBox fx:id="cbEstado" maxWidth="Infinity" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
-    </GridPane>
+    <HBox spacing="20">
+        <!-- Columna izquierda: datos comunes y sitio -->
+        <VBox spacing="10" HBox.hgrow="ALWAYS">
+            <!-- Datos comunes a todas las clases -->
+            <GridPane hgap="10" vgap="8">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="150"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+                <Label text="Clase" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <ComboBox fx:id="cbTipo" promptText="Seleccione" maxWidth="Infinity"
+                          GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <Label text="Código" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtCodigo" promptText="SCP-089" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <Label text="Nombre coloquial" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtNombre" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                <Label text="Año de ingreso" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtAnio" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                <Label text="Celda (1 a 500)" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtCelda" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+                <Label text="Sitio de contención" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                <ComboBox fx:id="cbSitio" promptText="Seleccione" maxWidth="Infinity"
+                          GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                <Label text="Estado" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+                <ComboBox fx:id="cbEstado" maxWidth="Infinity" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+            </GridPane>
 
-    <!-- Datos propios de Safe -->
-    <Separator/>
-    <Label text="Datos Safe" styleClass="seccion"/>
-    <GridPane hgap="10" vgap="8">
-        <columnConstraints>
-            <ColumnConstraints minWidth="150"/>
-            <ColumnConstraints hgrow="ALWAYS"/>
-        </columnConstraints>
-        <Label text="Tipo de almacenamiento" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-        <ComboBox fx:id="cbAlmacenamiento" promptText="Seleccione" maxWidth="Infinity"
-                  GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-        <Label text="Inspecciones al mes" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-        <TextField fx:id="txtInspecciones" promptText="1 a 4" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-    </GridPane>
+            <!-- Registrar un sitio nuevo si no está en la lista (RF1) -->
+            <Separator/>
+            <Label text="Nuevo sitio (si no está en la lista)" styleClass="seccion"/>
+            <GridPane hgap="10" vgap="8">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="150"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+                <Label text="Número (1 a 99)" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtNumeroSitio" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <Label text="Nombre del sitio" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtNombreSitio" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <Label text="Tipo de instalación" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                <ComboBox fx:id="cbTipoInstalacion" promptText="Seleccione" maxWidth="Infinity"
+                          GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+            </GridPane>
+            <Button text="Agregar sitio" styleClass="btn-editar" onAction="#onAgregarSitio"/>
+        </VBox>
 
-    <!-- Datos propios de Euclid -->
-    <Separator/>
-    <Label text="Datos Euclid" styleClass="seccion"/>
-    <CheckBox fx:id="chkContenida" text="Está contenida actualmente"/>
-    <GridPane hgap="10" vgap="8">
-        <columnConstraints>
-            <ColumnConstraints minWidth="150"/>
-            <ColumnConstraints hgrow="ALWAYS"/>
-        </columnConstraints>
-        <Label text="Intentos de brecha" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-        <TextField fx:id="txtIntentos" promptText="0 a 100" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-    </GridPane>
+        <!-- Columna derecha: datos propios de cada clase -->
+        <VBox spacing="10" HBox.hgrow="ALWAYS">
+            <Label text="Datos Safe" styleClass="seccion"/>
+            <GridPane hgap="10" vgap="8">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="150"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+                <Label text="Tipo de almacenamiento" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <ComboBox fx:id="cbAlmacenamiento" promptText="Seleccione" maxWidth="Infinity"
+                          GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <Label text="Inspecciones al mes" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtInspecciones" promptText="1 a 4" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+            </GridPane>
 
-    <!-- Datos propios de Keter -->
-    <Separator/>
-    <Label text="Datos Keter" styleClass="seccion"/>
-    <GridPane hgap="10" vgap="8">
-        <columnConstraints>
-            <ColumnConstraints minWidth="150"/>
-            <ColumnConstraints hgrow="ALWAYS"/>
-        </columnConstraints>
-        <Label text="Nivel de amenaza" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-        <TextField fx:id="txtNivel" promptText="1 a 5" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-        <Label text="Brechas históricas" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-        <TextField fx:id="txtBrechas" promptText="0 a 50" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-    </GridPane>
+            <!-- Datos propios de Euclid -->
+            <Separator/>
+            <Label text="Datos Euclid" styleClass="seccion"/>
+            <CheckBox fx:id="chkContenida" text="Está contenida actualmente"/>
+            <GridPane hgap="10" vgap="8">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="150"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+                <Label text="Intentos de brecha" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtIntentos" promptText="0 a 100" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+            </GridPane>
+
+            <!-- Datos propios de Keter -->
+            <Separator/>
+            <Label text="Datos Keter" styleClass="seccion"/>
+            <GridPane hgap="10" vgap="8">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="150"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+                <Label text="Nivel de amenaza" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtNivel" promptText="1 a 5" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <Label text="Brechas históricas" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtBrechas" promptText="0 a 50" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+            </GridPane>
+        </VBox>
+    </HBox>
 
     <Separator/>
     <HBox spacing="8">

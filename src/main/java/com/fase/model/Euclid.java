@@ -4,12 +4,14 @@ package com.fase.model;
  * Anomalía de clase Euclid: su comportamiento no es del todo predecible.
  * Costo mensual: base de $1.500.000 + $100.000 por cada intento de brecha;
  * si no está contenida actualmente, +$1.000.000.
+ * Requiere alerta de brecha si no está contenida o tiene más de 10 intentos de brecha.
  */
-public class Euclid extends Anomalia {
+public class Euclid extends Anomalia implements AlertaBrecha {
 
     public static final String TIPO = "Euclid";
     public static final int INTENTOS_MINIMOS = 0;
     public static final int INTENTOS_MAXIMOS = 100;
+    public static final int INTENTOS_PARA_ALERTA = 10;
 
     private static final double COSTO_BASE = 1500000;
     private static final double COSTO_POR_INTENTO = 100000;
@@ -55,5 +57,10 @@ public class Euclid extends Anomalia {
             costo += COSTO_NO_CONTENIDA;
         }
         return costo;
+    }
+
+    @Override
+    public boolean requiereAlertaBrecha() {
+        return !contenidaActualmente || intentosBrecha > INTENTOS_PARA_ALERTA;
     }
 }
