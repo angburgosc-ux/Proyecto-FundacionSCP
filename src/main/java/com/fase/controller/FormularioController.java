@@ -4,7 +4,9 @@ import com.fase.model.Anomalia;
 import com.fase.model.Euclid;
 import com.fase.model.Keter;
 import com.fase.model.Safe;
+import com.fase.model.SitioContencion;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
@@ -14,9 +16,9 @@ import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
 /**
- * Controlador de la vista secundaria (formulario para registrar una anomalía).
- * Por ahora solo arma el objeto con los datos comunes (nombre, año y celda) y los de
- * las clases hijas; el código, el sitio y el estado se van a guardar cuando estén en la clase Anomalia.
+ * Controlador de la vista secundaria (formulario para registrar o editar una anomalía).
+ * Por ahora arma el objeto con los datos comunes (nombre, año y celda) y los de las clases
+ * hijas; el código, el sitio y el estado se van a guardar cuando estén en la clase Anomalia.
  */
 public class FormularioController {
 
@@ -25,8 +27,12 @@ public class FormularioController {
     @FXML private TextField txtNombre;
     @FXML private TextField txtAnio;
     @FXML private TextField txtCelda;
-    @FXML private ComboBox<String> cbSitio;
+    @FXML private ComboBox<SitioContencion> cbSitio;
     @FXML private ComboBox<String> cbEstado;
+
+    @FXML private TextField txtNumeroSitio;
+    @FXML private TextField txtNombreSitio;
+    @FXML private ComboBox<String> cbTipoInstalacion;
 
     @FXML private ComboBox<String> cbAlmacenamiento;
     @FXML private TextField txtInspecciones;
@@ -43,6 +49,9 @@ public class FormularioController {
     // Aquí queda la anomalía creada para que la vista principal la pueda leer
     private Anomalia anomaliaCreada;
 
+    // Lista de sitios que viene desde la vista principal
+    private ObservableList<SitioContencion> sitios;
+
     @FXML
     private void initialize() {
         cbTipo.setItems(FXCollections.observableArrayList(Safe.TIPO, Euclid.TIPO, Keter.TIPO));
@@ -51,6 +60,9 @@ public class FormularioController {
         cbAlmacenamiento.setItems(FXCollections.observableArrayList(
                 Safe.CASILLERO, Safe.CAJA_SEGURIDAD, Safe.CAMARA_SELLADA));
 
+        cbTipoInstalacion.setItems(FXCollections.observableArrayList(
+                SitioContencion.TIPO_SITIO, SitioContencion.TIPO_AREA));
+
         // C6: toda anomalía nueva se registra en el primer estado
         cbEstado.setItems(FXCollections.observableArrayList(
                 "Detectada", "En investigación", "Bajo contención", "Neutralizada"));
@@ -58,6 +70,54 @@ public class FormularioController {
         cbEstado.setDisable(true);
 
         actualizarCamposPorTipo();
+    }
+
+    /** La vista principal le pasa la lista de sitios registrados antes de mostrar la ventana. */
+    public void setSitios(ObservableList<SitioContencion> sitios) {
+        this.sitios = sitios;
+        cbSitio.setItems(sitios);
+    }
+
+    /**
+     * Modo edición (RF4): llena el formulario con los datos de la anomalía seleccionada.
+     * La clase y el código no se pueden cambiar.
+     */
+    public void cargarAnomalia(Anomalia anomalia) {
+        cbTipo.setValue(anomalia.getTipo());
+        cbTipo.setDisable(true);
+        txtCodigo.setDisable(true);
+        txtNombre.setText(anomalia.getNombreColoquial());
+        txtAnio.setText(String.valueOf(anomalia.getAnioPrimRetro()));
+        txtCelda.setText(String.valueOf(anomalia.getCelContencion()));
+
+        if (anomalia instanceof Safe safe) {
+            cbAlmacenamiento.setValue(safe.getTipoAlmacenamiento());
+            txtInspecciones.setText(String.valueOf(safe.getInspeccionesPorMes()));
+        } else if (anomalia instanceof Euclid euclid) {
+            chkContenida.setSelected(euclid.isContenidaActualmente());
+            txtIntentos.setText(String.valueOf(euclid.getIntentosBrecha()));
+        } else if (anomalia instanceof Keter keter) {
+            txtNivel.setText(String.valueOf(keter.getNivelAmenaza()));
+            txtBrechas.setText(String.valueOf(keter.getBrechasHistoricas()));
+        }
+    }
+
+    @FXML
+    private void onAgregarSitio() {
+        SitioContencion nuevo;
+        try {
+            int numero = leerEntero(txtNumeroSitio.getText(), "El número del sitio debe ser un número entero.");
+            nuevo = new SitioContencion(numero, txtNombreSitio.getText(), cbTipoInstalacion.getValue());
+        } catch (IllegalArgumentException e) {
+            mostrarError(e.getMessage());
+            return;
+        }
+        sitios.add(nuevo);
+        cbSitio.setValue(nuevo);
+        txtNumeroSitio.clear();
+        txtNombreSitio.clear();
+        cbTipoInstalacion.setValue(null);
+        mostrarExito("Sitio " + nuevo + " agregado y seleccionado.");
     }
 
     @FXML
@@ -127,6 +187,12 @@ public class FormularioController {
     private void cerrarVentana() {
         Stage ventana = (Stage) btnCancelar.getScene().getWindow();
         ventana.close();
+    }
+
+    private void mostrarExito(String mensaje) {
+        lblMensaje.setStyle("-fx-padding: 8 10 8 10; -fx-background-color: #eef5ec;"
+                + " -fx-border-color: #a9cfa1; -fx-text-fill: #1e4620;");
+        lblMensaje.setText(mensaje);
     }
 
     private void mostrarError(String mensaje) {
