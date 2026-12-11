@@ -21,8 +21,8 @@ public class Euclid extends Anomalia implements AlertaBrecha {
     private int intentosBrecha;
 
     public Euclid(String nombreColoquial, int anioPrimRetro, int celContencion, String codigo, String estado,
-                  String tipoSitio, int numSitio, boolean contenidaActualmente, int intentosBrecha) {
-        super(nombreColoquial, anioPrimRetro, celContencion, codigo, estado, tipoSitio, numSitio);
+                  SitioContencion sitio, boolean contenidaActualmente, int intentosBrecha) {
+        super(nombreColoquial, anioPrimRetro, celContencion, codigo, estado, sitio);
         this.contenidaActualmente = contenidaActualmente;
         setIntentosBrecha(intentosBrecha);
     }

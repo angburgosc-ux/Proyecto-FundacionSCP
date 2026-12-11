@@ -1,7 +1,8 @@
 package com.fase.controller;
 
-import com.fase.dao.AnomaliaDAO;
-import com.fase.dao.AnomaliaDAOimpl;
+import com.fase.dao.PersistenciaException;
+import com.fase.dao.SitioDAO;
+import com.fase.dao.SitioDAOimpl;
 import com.fase.model.Anomalia;
 import com.fase.model.Euclid;
 import com.fase.model.Keter;
@@ -25,7 +26,7 @@ import javafx.stage.Stage;
 
 public class FormularioController {
 
-
+    private final SitioDAO sitioDao = new SitioDAOimpl();
 
     @FXML private ComboBox<String> cbTipo;
     @FXML private TextField txtCodigo;
@@ -110,10 +111,11 @@ public class FormularioController {
         cbEstado.setValue(anomalia.getEstado());
         cbEstado.setDisable(false);
 
-        // se busca en la lista el sitio que tiene guardado la anomalía
+        // se busca en la lista el sitio de la anomalía (mismo número y tipo)
+        SitioContencion sitioAnomalia = anomalia.getSitio();
         for (SitioContencion sitio : sitios) {
-            if (sitio.getNumero() == anomalia.getNumSitio()
-                    && sitio.getTipoInstalacion().equals(anomalia.getTipoSitio())) {
+            if (sitio.getNumero() == sitioAnomalia.getNumero()
+                    && sitio.getTipoInstalacion().equals(sitioAnomalia.getTipoInstalacion())) {
                 cbSitio.setValue(sitio);
             }
         }
@@ -147,6 +149,13 @@ public class FormularioController {
                 mostrarError("Ya existe " + sitio + ". Elígelo de la lista.");
                 return;
             }
+        }
+        // RF1 y RF8: el sitio nuevo se guarda en la base en el momento (insertar le pone el id que generó la base)
+        try {
+            sitioDao.insertar(nuevo);
+        } catch (PersistenciaException e) {
+            mostrarError(e.getMessage());
+            return;
         }
         sitios.add(nuevo);
         cbSitio.setValue(nuevo);
@@ -191,22 +200,20 @@ public class FormularioController {
         int anio = leerEntero(txtAnio.getText(), "El año de ingreso debe ser un número entero.");
         int celda = leerEntero(txtCelda.getText(), "La celda de contención debe ser un número entero.");
         String estado = cbEstado.getValue();
-        String tipoSitio = sitio.getTipoInstalacion();
-        int numSitio = sitio.getNumero();
 
         Anomalia anomalia;
         if (Safe.TIPO.equals(tipo)) {
             int inspecciones = leerEntero(txtInspecciones.getText(), "Las inspecciones deben ser un número entero.");
-            anomalia = new Safe(nombre, anio, celda, codigo, estado, tipoSitio, numSitio,
+            anomalia = new Safe(nombre, anio, celda, codigo, estado, sitio,
                     cbAlmacenamiento.getValue(), inspecciones);
         } else if (Euclid.TIPO.equals(tipo)) {
             int intentos = leerEntero(txtIntentos.getText(), "Los intentos de brecha deben ser un número entero.");
-            anomalia = new Euclid(nombre, anio, celda, codigo, estado, tipoSitio, numSitio,
+            anomalia = new Euclid(nombre, anio, celda, codigo, estado, sitio,
                     chkContenida.isSelected(), intentos);
         } else {
             int nivel = leerEntero(txtNivel.getText(), "El nivel de amenaza debe ser un número entero.");
             int brechas = leerEntero(txtBrechas.getText(), "Las brechas históricas deben ser un número entero.");
-            anomalia = new Keter(nombre, anio, celda, codigo, estado, tipoSitio, numSitio, nivel, brechas);
+            anomalia = new Keter(nombre, anio, celda, codigo, estado, sitio, nivel, brechas);
         }
         verificarCodigoUnico(anomalia);
         return anomalia;
