@@ -19,8 +19,8 @@ import javafx.stage.Stage;
 
 /**
  * Controlador de la vista secundaria (formulario para registrar o editar una anomalía).
- * Por ahora arma el objeto con los datos comunes (nombre, año y celda) y los de las clases
- * hijas; el código, el sitio y el estado se van a guardar cuando estén en la clase Anomalia.
+ * Arma el objeto con los datos comunes (código, nombre, año, celda, estado y sitio)
+ * y los datos propios de la clase elegida.
  */
 
 public class FormularioController {
@@ -57,6 +57,12 @@ public class FormularioController {
     // Lista de sitios que viene desde la vista principal
     private ObservableList<SitioContencion> sitios;
 
+    // Anomalías que ya están en la tabla, para revisar que el código no se repita (C5)
+    private ObservableList<Anomalia> anomaliasRegistradas;
+
+    // Si se está editando, aquí queda la anomalía original (si es null, es una anomalía nueva)
+    private Anomalia anomaliaEditada;
+
     @FXML
     private void initialize() {
         cbTipo.setItems(FXCollections.observableArrayList(Safe.TIPO, Euclid.TIPO, Keter.TIPO));
@@ -69,9 +75,9 @@ public class FormularioController {
                 SitioContencion.TIPO_SITIO, SitioContencion.TIPO_AREA));
 
         // C6: toda anomalía nueva se registra en el primer estado
-        cbEstado.setItems(FXCollections.observableArrayList(
-                "Detectada", "En investigación", "Bajo contención", "Neutralizada"));
-        cbEstado.setValue("Detectada");
+        cbEstado.setItems(FXCollections.observableArrayList(Anomalia.DETECTADA,
+                Anomalia.EN_INVESTIGACION, Anomalia.BAJO_CONTENCION, Anomalia.NEUTRALIZADA));
+        cbEstado.setValue(Anomalia.DETECTADA);
         cbEstado.setDisable(true);
 
         actualizarCamposPorTipo();
@@ -83,17 +89,34 @@ public class FormularioController {
         cbSitio.setItems(sitios);
     }
 
+    /** La vista principal le pasa las anomalías registradas para revisar que el código no se repita. */
+    public void setAnomaliasRegistradas(ObservableList<Anomalia> anomalias) {
+        this.anomaliasRegistradas = anomalias;
+    }
+
     /**
      * Modo edición (RF4): llena el formulario con los datos de la anomalía seleccionada.
-     * La clase y el código no se pueden cambiar.
+     * La clase y el código no se pueden cambiar; el estado sí se puede cambiar al editar.
      */
     public void cargarAnomalia(Anomalia anomalia) {
+        anomaliaEditada = anomalia;
         cbTipo.setValue(anomalia.getTipo());
         cbTipo.setDisable(true);
+        txtCodigo.setText(anomalia.getCodigo());
         txtCodigo.setDisable(true);
         txtNombre.setText(anomalia.getNombreColoquial());
         txtAnio.setText(String.valueOf(anomalia.getAnioPrimRetro()));
         txtCelda.setText(String.valueOf(anomalia.getCelContencion()));
+        cbEstado.setValue(anomalia.getEstado());
+        cbEstado.setDisable(false);
+
+        // se busca en la lista el sitio que tiene guardado la anomalía
+        for (SitioContencion sitio : sitios) {
+            if (sitio.getNumero() == anomalia.getNumSitio()
+                    && sitio.getTipoInstalacion().equals(anomalia.getTipoSitio())) {
+                cbSitio.setValue(sitio);
+            }
+        }
 
         if (anomalia instanceof Safe safe) {
             cbAlmacenamiento.setValue(safe.getTipoAlmacenamiento());
@@ -117,12 +140,20 @@ public class FormularioController {
             mostrarError(e.getMessage());
             return;
         }
+        // no se puede repetir un sitio con el mismo tipo y número
+        for (SitioContencion sitio : sitios) {
+            if (sitio.getNumero() == nuevo.getNumero()
+                    && sitio.getTipoInstalacion().equals(nuevo.getTipoInstalacion())) {
+                mostrarError("Ya existe " + sitio + ". Elígelo de la lista.");
+                return;
+            }
+        }
         sitios.add(nuevo);
         cbSitio.setValue(nuevo);
         txtNumeroSitio.clear();
         txtNombreSitio.clear();
         cbTipoInstalacion.setValue(null);
-        mostrarExito("Sitio " + nuevo + " agregado y seleccionado.");
+        mostrarExito(nuevo + " agregado y seleccionado.");
     }
 
     @FXML
@@ -151,21 +182,43 @@ public class FormularioController {
         if (tipo == null) {
             throw new IllegalArgumentException("Selecciona la clase de la anomalía.");
         }
+        SitioContencion sitio = cbSitio.getValue();
+        if (sitio == null) {
+            throw new IllegalArgumentException("Selecciona el sitio de contención o registra uno nuevo.");
+        }
+        String codigo = txtCodigo.getText();
         String nombre = txtNombre.getText();
         int anio = leerEntero(txtAnio.getText(), "El año de ingreso debe ser un número entero.");
         int celda = leerEntero(txtCelda.getText(), "La celda de contención debe ser un número entero.");
+        String estado = cbEstado.getValue();
+        String tipoSitio = sitio.getTipoInstalacion();
+        int numSitio = sitio.getNumero();
 
+        Anomalia anomalia;
         if (Safe.TIPO.equals(tipo)) {
             int inspecciones = leerEntero(txtInspecciones.getText(), "Las inspecciones deben ser un número entero.");
-            return new Safe(nombre, anio, celda, cbAlmacenamiento.getValue(), inspecciones);
-        }
-        if (Euclid.TIPO.equals(tipo)) {
+            anomalia = new Safe(nombre, anio, celda, codigo, estado, tipoSitio, numSitio,
+                    cbAlmacenamiento.getValue(), inspecciones);
+        } else if (Euclid.TIPO.equals(tipo)) {
             int intentos = leerEntero(txtIntentos.getText(), "Los intentos de brecha deben ser un número entero.");
-            return new Euclid(nombre, anio, celda, chkContenida.isSelected(), intentos);
+            anomalia = new Euclid(nombre, anio, celda, codigo, estado, tipoSitio, numSitio,
+                    chkContenida.isSelected(), intentos);
+        } else {
+            int nivel = leerEntero(txtNivel.getText(), "El nivel de amenaza debe ser un número entero.");
+            int brechas = leerEntero(txtBrechas.getText(), "Las brechas históricas deben ser un número entero.");
+            anomalia = new Keter(nombre, anio, celda, codigo, estado, tipoSitio, numSitio, nivel, brechas);
         }
-        int nivel = leerEntero(txtNivel.getText(), "El nivel de amenaza debe ser un número entero.");
-        int brechas = leerEntero(txtBrechas.getText(), "Las brechas históricas deben ser un número entero.");
-        return new Keter(nombre, anio, celda, nivel, brechas);
+        verificarCodigoUnico(anomalia);
+        return anomalia;
+    }
+
+    // C5: el código no se puede repetir (al editar no se compara con ella misma)
+    private void verificarCodigoUnico(Anomalia nueva) {
+        for (Anomalia registrada : anomaliasRegistradas) {
+            if (registrada != anomaliaEditada && registrada.getCodigo().equals(nueva.getCodigo())) {
+                throw new IllegalArgumentException("Ya existe una anomalía con el código " + nueva.getCodigo() + ".");
+            }
+        }
     }
 
     private int leerEntero(String texto, String mensajeError) {
