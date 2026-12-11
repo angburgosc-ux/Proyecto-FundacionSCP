@@ -3,6 +3,9 @@ package com.fase.controller;
 import com.fase.App;
 import com.fase.dao.AnomaliaDAO;
 import com.fase.dao.AnomaliaDAOimpl;
+import com.fase.dao.PersistenciaException;
+import com.fase.dao.SitioDAO;
+import com.fase.dao.SitioDAOimpl;
 import com.fase.model.AlertaBrecha;
 import com.fase.model.Anomalia;
 import com.fase.model.SitioContencion;
@@ -26,10 +29,11 @@ import java.util.Optional;
 
 /**
  * Controlador de la vista principal (tabla de anomalías).
- * Mientras no tengamos el DAO, las anomalías y los sitios se guardan solo en listas en memoria.
+ * RF8: las anomalías y los sitios se leen y se guardan en MySQL con los DAO, como en el EP3.
  */
 public class MainController {
     private final AnomaliaDAO dao = new AnomaliaDAOimpl();
+    private final SitioDAO sitioDao = new SitioDAOimpl();
     private static final Locale LOCALE_CL = Locale.forLanguageTag("es-CL");
 
     @FXML private TextField txtBuscar;
@@ -51,7 +55,7 @@ public class MainController {
         colCodigo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCodigo()));
         colTipo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTipo()));
         colNombre.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNombreColoquial()));
-        colSitio.setCellValueFactory(c -> new SimpleStringProperty(describirSitio(c.getValue())));
+        colSitio.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getSitio().toString()));
         colEstado.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEstado()));
         colCosto.setCellValueFactory(c ->
                 new SimpleStringProperty(formatearCosto(c.getValue().calcularCostoMantencionMensual())));
@@ -62,18 +66,35 @@ public class MainController {
         // RF3: cada vez que cambia el texto del buscador se filtra la tabla
         txtBuscar.textProperty().addListener((obs, anterior, actual) -> filtrarTabla());
 
-        // Sitios de prueba hasta que el DAO los traiga desde MySQL
-        sitios.add(new SitioContencion(19, "Zona Norte", SitioContencion.TIPO_SITIO));
-        sitios.add(new SitioContencion(14, "Subterráneo", SitioContencion.TIPO_AREA));
+        // RF8: al abrir se traen los sitios y las anomalías desde MySQL
+        cargarTabla();
+    }
+
+    // Trae todo desde la base y vuelve a llenar las listas (como cargarTabla del EP3).
+    // Se limpian y se llenan las mismas listas porque el formulario las usa para revisar códigos y sitios repetidos.
+    private void cargarTabla() {
+        try {
+            sitios.clear();
+            sitios.addAll(sitioDao.obtenerTodos());
+            anomalias.clear();
+            anomalias.addAll(dao.obtenerTodos());
+            filtrarTabla();
+        } catch (PersistenciaException e) {
+            mostrarError(e.getMessage() + " Revisa que MySQL esté prendido en XAMPP.");
+        }
     }
 
     @FXML
     private void onNuevo() {
         Anomalia nueva = abrirFormulario(null);
         if (nueva != null) {
-            anomalias.add(nueva);
-            filtrarTabla();
-            mostrarExito(describir(nueva) + " registrada correctamente.");
+            try {
+                dao.insertar(nueva);
+                cargarTabla();
+                mostrarExito(describir(nueva) + " registrada correctamente.");
+            } catch (PersistenciaException e) {
+                mostrarError(e.getMessage());
+            }
         }
     }
 
@@ -86,11 +107,15 @@ public class MainController {
         }
         Anomalia editada = abrirFormulario(seleccionada);
         if (editada != null) {
+            // el UPDATE necesita el id para saber qué fila cambiar
             editada.setId(seleccionada.getId());
-            int posicion = anomalias.indexOf(seleccionada);
-            anomalias.set(posicion, editada);
-            filtrarTabla();
-            mostrarExito(describir(editada) + " actualizada correctamente.");
+            try {
+                dao.actualizar(editada);
+                cargarTabla();
+                mostrarExito(describir(editada) + " actualizada correctamente.");
+            } catch (PersistenciaException e) {
+                mostrarError(e.getMessage());
+            }
         }
     }
 
@@ -108,9 +133,13 @@ public class MainController {
         confirmacion.setContentText("Esta acción no se puede deshacer.");
         Optional<ButtonType> respuesta = confirmacion.showAndWait();
         if (respuesta.isPresent() && respuesta.get() == ButtonType.OK) {
-            anomalias.remove(seleccionada);
-            filtrarTabla();
-            mostrarExito(describir(seleccionada) + " eliminada correctamente.");
+            try {
+                dao.eliminar(seleccionada.getId());
+                cargarTabla();
+                mostrarExito(describir(seleccionada) + " eliminada correctamente.");
+            } catch (PersistenciaException e) {
+                mostrarError(e.getMessage());
+            }
         }
     }
 
@@ -152,7 +181,7 @@ public class MainController {
         ObservableList<Anomalia> resultado = FXCollections.observableArrayList();
         for (Anomalia anomalia : anomalias) {
             boolean coincideCodigo = anomalia.getCodigo().toLowerCase().contains(texto);
-            boolean coincideSitio = describirSitio(anomalia).toLowerCase().contains(texto);
+            boolean coincideSitio = anomalia.getSitio().toString().toLowerCase().contains(texto);
             boolean coincideNombre = anomalia.getNombreColoquial().toLowerCase().contains(texto);
             if (coincideCodigo || coincideSitio || coincideNombre) {
                 resultado.add(anomalia);
@@ -167,17 +196,6 @@ public class MainController {
             return alerta.requiereAlertaBrecha() ? "Sí" : "No";
         }
         return "—";
-    }
-
-    // C4: muestra el sitio de la anomalía; si está en la lista de sitios, también con su nombre
-    private String describirSitio(Anomalia anomalia) {
-        for (SitioContencion sitio : sitios) {
-            if (sitio.getNumero() == anomalia.getNumSitio()
-                    && sitio.getTipoInstalacion().equals(anomalia.getTipoSitio())) {
-                return sitio.toString();
-            }
-        }
-        return anomalia.getTipoSitio() + "-" + anomalia.getNumSitio();
     }
 
     private String describir(Anomalia anomalia) {

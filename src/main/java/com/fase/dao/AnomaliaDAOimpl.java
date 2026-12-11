@@ -5,6 +5,7 @@ import com.fase.model.Anomalia;
 import com.fase.model.Euclid;
 import com.fase.model.Keter;
 import com.fase.model.Safe;
+import com.fase.model.SitioContencion;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -26,11 +27,13 @@ public class AnomaliaDAOimpl implements AnomaliaDAO
     public List<Anomalia> obtenerTodos() throws PersistenciaException
     {
         String sql = """
-                SELECT id, id_tipo, nombre_coloquial, anio_primer_registro, celda_contencion,
-                       codigo,estado,tipo_sitio,num_sitio,tipo_almacenamiento, inspeccion_mes,
-                       conten_actual, intentos_brecha,nivel_amenaza,brecha_historica
-                FROM tipo_anomalia
-                ORDER BY id
+                SELECT anomalia.id, id_tipo, nombre_coloquial, anio_primer_registro, celda_contencion,
+                       codigo,estado,tipo_almacenamiento, inspeccion_mes,
+                       conten_actual, intentos_brecha,nivel_amenaza,brecha_historica,
+                       id_sitio, numero, nombre, tipo_instalacion
+                FROM anomalia
+                JOIN sitio_contencion ON anomalia.id_sitio = sitio_contencion.id_con
+                ORDER BY anomalia.id
                 """;
 
         List<Anomalia> lista = new ArrayList<>();
@@ -47,8 +50,13 @@ public class AnomaliaDAOimpl implements AnomaliaDAO
                 int celContencion = rs.getInt("celda_contencion");
                 String codigo = rs.getString("codigo");
                 String estado = rs.getString("estado");
-                String  tipoSitio = rs.getString("tipo_sitio");
-                int numSitio = rs.getInt("num_sitio");
+                // C4: con los datos que trae el JOIN se arma el sitio de la anomalia
+                SitioContencion sitio = new SitioContencion(
+                        rs.getInt("numero"),
+                        rs.getString("nombre"),
+                        rs.getString("tipo_instalacion")
+                );
+                sitio.setId(rs.getInt("id_sitio"));
 
                 Anomalia anomalia;
 
@@ -60,8 +68,7 @@ public class AnomaliaDAOimpl implements AnomaliaDAO
                             celContencion,
                             codigo,
                             estado,
-                            tipoSitio,
-                            numSitio,
+                            sitio,
                             rs.getString("tipo_almacenamiento"),
                             rs.getInt("inspeccion_mes")
                     );
@@ -74,8 +81,7 @@ public class AnomaliaDAOimpl implements AnomaliaDAO
                             celContencion,
                             codigo,
                             estado,
-                            tipoSitio,
-                            numSitio,
+                            sitio,
                             rs.getBoolean("conten_actual"),
                             rs.getInt("intentos_brecha")
                     );
@@ -88,8 +94,7 @@ public class AnomaliaDAOimpl implements AnomaliaDAO
                             celContencion,
                             codigo,
                             estado,
-                            tipoSitio,
-                            numSitio,
+                            sitio,
                             rs.getInt("nivel_amenaza"),
                             rs.getInt("brecha_historica")
                     );
@@ -116,11 +121,11 @@ public class AnomaliaDAOimpl implements AnomaliaDAO
     {
 
         String sql = """
-                INSERT INTO tipo_anomalia (id_tipo, nombre_coloquial, anio_primer_registro, celda_contencion,codigo,
-                       estado,tipo_sitio,num_sitio,                    
+                INSERT INTO anomalia (id_tipo, nombre_coloquial, anio_primer_registro, celda_contencion,codigo,
+                       estado,id_sitio,
                        tipo_almacenamiento, inspeccion_mes,
                        conten_actual, intentos_brecha,nivel_amenaza,brecha_historica)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """;
 
         try (Connection conn = ConexionBD.getConnection();
@@ -133,14 +138,13 @@ public class AnomaliaDAOimpl implements AnomaliaDAO
                 ps.setInt(4, safe.getCelContencion());
                 ps.setString(5, safe.getCodigo());
                 ps.setString(6, safe.getEstado());
-                ps.setString(7, safe.getTipoSitio());
-                ps.setInt(8, safe.getNumSitio());
-                ps.setString(9, safe.getTipoAlmacenamiento());
-                ps.setInt(10, safe.getInspeccionesPorMes());
-                ps.setNull(11, Types.BOOLEAN);
+                ps.setInt(7, safe.getSitio().getId());
+                ps.setString(8, safe.getTipoAlmacenamiento());
+                ps.setInt(9, safe.getInspeccionesPorMes());
+                ps.setNull(10, Types.BOOLEAN);
+                ps.setNull(11, Types.INTEGER);
                 ps.setNull(12, Types.INTEGER);
                 ps.setNull(13, Types.INTEGER);
-                ps.setNull(14, Types.INTEGER);
 
             } else if (anomalia instanceof Euclid euclid) {
                 ps.setInt(1, TIPO_EUCLID);
@@ -149,14 +153,13 @@ public class AnomaliaDAOimpl implements AnomaliaDAO
                 ps.setInt(4, euclid.getCelContencion());
                 ps.setString(5, euclid.getCodigo());
                 ps.setString(6, euclid.getEstado());
-                ps.setString(7, euclid.getTipoSitio());
-                ps.setInt(8, euclid.getNumSitio());
-                ps.setNull(9, Types.VARCHAR);
-                ps.setNull(10, Types.INTEGER);
-                ps.setBoolean(11, euclid.isContenidaActualmente());
-                ps.setInt(12, euclid.getIntentosBrecha());
+                ps.setInt(7, euclid.getSitio().getId());
+                ps.setNull(8, Types.VARCHAR);
+                ps.setNull(9, Types.INTEGER);
+                ps.setBoolean(10, euclid.isContenidaActualmente());
+                ps.setInt(11, euclid.getIntentosBrecha());
+                ps.setNull(12, Types.INTEGER);
                 ps.setNull(13, Types.INTEGER);
-                ps.setNull(14, Types.INTEGER);
 
             }
              else if (anomalia instanceof Keter keter) {
@@ -166,14 +169,13 @@ public class AnomaliaDAOimpl implements AnomaliaDAO
                 ps.setInt(4, keter.getCelContencion());
                 ps.setString(5, keter.getCodigo());
                 ps.setString(6, keter.getEstado());
-                ps.setString(7, keter.getTipoSitio());
-                ps.setInt(8, keter.getNumSitio());
-                ps.setNull(9, Types.VARCHAR);
-                ps.setNull(10, Types.INTEGER);
-                ps.setNull(11, Types.BOOLEAN);
-                ps.setNull(12, Types.INTEGER);
-                ps.setInt(13, keter.getNivelAmenaza());
-                ps.setInt(14, keter.getBrechasHistoricas());
+                ps.setInt(7, keter.getSitio().getId());
+                ps.setNull(8, Types.VARCHAR);
+                ps.setNull(9, Types.INTEGER);
+                ps.setNull(10, Types.BOOLEAN);
+                ps.setNull(11, Types.INTEGER);
+                ps.setInt(12, keter.getNivelAmenaza());
+                ps.setInt(13, keter.getBrechasHistoricas());
 
             } else {
                 throw new IllegalArgumentException("Tipo de anomalía no válido.");
@@ -198,9 +200,9 @@ public class AnomaliaDAOimpl implements AnomaliaDAO
     {
 
         String sql = """
-                UPDATE tipo_anomalia
+                UPDATE anomalia
                 SET id_tipo = ?, nombre_coloquial = ?, anio_primer_registro = ?, celda_contencion = ?,
-                    codigo  = ? , estado = ?, tipo_sitio = ?, num_sitio = ?,
+                    codigo  = ? , estado = ?, id_sitio = ?,
                        tipo_almacenamiento = ?, inspeccion_mes = ?,
                        conten_actual= ?, intentos_brecha = ?,nivel_amenaza = ?,brecha_historica = ?
                 WHERE id = ?
@@ -214,14 +216,13 @@ public class AnomaliaDAOimpl implements AnomaliaDAO
                 ps.setInt(4, safe.getCelContencion());
                 ps.setString(5, safe.getCodigo());
                 ps.setString(6, safe.getEstado());
-                ps.setString(7, safe.getTipoSitio());
-                ps.setInt(8, safe.getNumSitio());
-                ps.setString(9, safe.getTipoAlmacenamiento());
-                ps.setInt(10, safe.getInspeccionesPorMes());
-                ps.setNull(11, Types.BOOLEAN);
+                ps.setInt(7, safe.getSitio().getId());
+                ps.setString(8, safe.getTipoAlmacenamiento());
+                ps.setInt(9, safe.getInspeccionesPorMes());
+                ps.setNull(10, Types.BOOLEAN);
+                ps.setNull(11, Types.INTEGER);
                 ps.setNull(12, Types.INTEGER);
                 ps.setNull(13, Types.INTEGER);
-                ps.setNull(14, Types.INTEGER);
 
             } else if (anomalia instanceof Euclid euclid) {
                 ps.setInt(1, TIPO_EUCLID);
@@ -230,14 +231,13 @@ public class AnomaliaDAOimpl implements AnomaliaDAO
                 ps.setInt(4, euclid.getCelContencion());
                 ps.setString(5, euclid.getCodigo());
                 ps.setString(6, euclid.getEstado());
-                ps.setString(7, euclid.getTipoSitio());
-                ps.setInt(8, euclid.getNumSitio());
-                ps.setNull(9, Types.VARCHAR);
-                ps.setNull(10, Types.INTEGER);
-                ps.setBoolean(11, euclid.isContenidaActualmente());
-                ps.setInt(12, euclid.getIntentosBrecha());
+                ps.setInt(7, euclid.getSitio().getId());
+                ps.setNull(8, Types.VARCHAR);
+                ps.setNull(9, Types.INTEGER);
+                ps.setBoolean(10, euclid.isContenidaActualmente());
+                ps.setInt(11, euclid.getIntentosBrecha());
+                ps.setNull(12, Types.INTEGER);
                 ps.setNull(13, Types.INTEGER);
-                ps.setNull(14, Types.INTEGER);
 
             }
             else if (anomalia instanceof Keter keter) {
@@ -247,20 +247,19 @@ public class AnomaliaDAOimpl implements AnomaliaDAO
                 ps.setInt(4, keter.getCelContencion());
                 ps.setString(5, keter.getCodigo());
                 ps.setString(6, keter.getEstado());
-                ps.setString(7, keter.getTipoSitio());
-                ps.setInt(8, keter.getNumSitio());
-                ps.setNull(9, Types.VARCHAR);
-                ps.setNull(10, Types.INTEGER);
-                ps.setNull(11, Types.BOOLEAN);
-                ps.setNull(12, Types.INTEGER);
-                ps.setInt(13, keter.getNivelAmenaza());
-                ps.setInt(14, keter.getBrechasHistoricas());
+                ps.setInt(7, keter.getSitio().getId());
+                ps.setNull(8, Types.VARCHAR);
+                ps.setNull(9, Types.INTEGER);
+                ps.setNull(10, Types.BOOLEAN);
+                ps.setNull(11, Types.INTEGER);
+                ps.setInt(12, keter.getNivelAmenaza());
+                ps.setInt(13, keter.getBrechasHistoricas());
 
             }
             else {
                 throw new IllegalArgumentException("Tipo de anomalía no válido.");
             }
-            ps.setInt(15, anomalia.getId());
+            ps.setInt(14, anomalia.getId());
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new PersistenciaException("No fue posible actualizar los datos de la anomalia.", e);
@@ -270,7 +269,7 @@ public class AnomaliaDAOimpl implements AnomaliaDAO
     public void eliminar(int id) throws PersistenciaException
     {
 
-        String sql = "DELETE FROM tipo_anomalia WHERE id = ?";
+        String sql = "DELETE FROM anomalia WHERE id = ?";
         try (Connection conn = ConexionBD.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, id);

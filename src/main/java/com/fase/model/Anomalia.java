@@ -20,17 +20,6 @@ public abstract class Anomalia {
     public static final String NEUTRALIZADA= "Neutralizada";
 
 
-    /**
-     * constante de numero de sitio, el numero de sitios van desde el sitio 1 al sitio 99
-     */
-    public static final int NUM_SITIO_MINIMO= 1;
-    public static final int NUM_SITIO_MAXIMO= 99;
-    /**
-     * constante de tipo de sitio, los sitios o pueden ser sitios o areas
-     */
-    public static final String TIPO_SITIO= "Sitio";
-    public static final String TIPO_AREA= "Área";
-
 
     private int id;
     private String nombreColoquial;
@@ -38,18 +27,19 @@ public abstract class Anomalia {
     private int celContencion;
     private String codigo;
     private String estado;
-    private String tipoSitio;
-    private int numSitio;
+    /**
+     * sitio donde esta contenida la anomalia (C4), un sitio puede tener varias anomalias
+     */
+    private SitioContencion sitio;
 
 
-    protected Anomalia(String nombreColoquial, int anioPrimRetro, int celContencion, String codigo, String estado,String tipoSitio , int numSitio) {
+    protected Anomalia(String nombreColoquial, int anioPrimRetro, int celContencion, String codigo, String estado, SitioContencion sitio) {
         setNombreColoquial(nombreColoquial);
         setAnioPrimRetro(anioPrimRetro);
         setCelContencion(celContencion);
         setCodigo(codigo);
         setEstado(estado);
-        setTipoSitio(tipoSitio);
-        setNumSitio(numSitio);
+        setSitio(sitio);
     }
 
 
@@ -133,27 +123,15 @@ public abstract class Anomalia {
         this.estado = estado;
     }
 
-    public String getTipoSitio() {
-        return tipoSitio;
+    public SitioContencion getSitio() {
+        return sitio;
     }
 
-    public void setTipoSitio(String tipoSitio) {
-        if (!TIPO_SITIO.equals(tipoSitio) && !TIPO_AREA.equals(tipoSitio)) {
-            throw new IllegalArgumentException("El sitio debe ser Sitio o Área");
+    public void setSitio(SitioContencion sitio) {
+        if (sitio == null) {
+            throw new IllegalArgumentException("La anomalía debe estar asociada a un sitio de contención.");
         }
-        this.tipoSitio = tipoSitio;
-
-    }
-
-    public int getNumSitio() {
-        return numSitio;
-    }
-
-    public void setNumSitio(int numSitio) {
-        if (numSitio < NUM_SITIO_MINIMO || numSitio > NUM_SITIO_MAXIMO) {
-            throw new IllegalArgumentException("El numero de sitio debe ser entre 1 y 99");
-        }
-        this.numSitio = numSitio;
+        this.sitio = sitio;
     }
 
     /** @return aqui me se asignara si es de la clase Safe,Euclid o Keter */
