@@ -28,7 +28,7 @@ public abstract class Anomalia {
     /**
      * constante de tipo de sitio, los sitios o pueden ser sitios o areas
      */
-    public static final String TIPO_SITIO= "Sitio ";
+    public static final String TIPO_SITIO= "Sitio";
     public static final String TIPO_AREA= "Área";
 
 
@@ -103,10 +103,20 @@ public abstract class Anomalia {
     }
 
     public void setCodigo(String codigo) {
-        if (codigo == null || !codigo.startsWith("SCP-") || codigo.length() != 7) {
-            throw new IllegalArgumentException("El código debe comenzar con SCP- y tener 3 dígitos.");
+        if (codigo == null || codigo.isBlank()) {
+            throw new IllegalArgumentException("El código no puede estar vacío.");
         }
-
+        codigo = codigo.trim().toUpperCase();
+        if (!codigo.startsWith("SCP-") || codigo.length() != 7) {
+            throw new IllegalArgumentException("El código debe comenzar con SCP- y tener 3 dígitos (ej: SCP-089).");
+        }
+        // los 3 caracteres después de "SCP-" tienen que ser números
+        for (int i = 4; i < codigo.length(); i++) {
+            char caracter = codigo.charAt(i);
+            if (caracter < '0' || caracter > '9') {
+                throw new IllegalArgumentException("El código debe comenzar con SCP- y tener 3 dígitos (ej: SCP-089).");
+            }
+        }
         this.codigo = codigo;
     }
 

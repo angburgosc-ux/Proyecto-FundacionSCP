@@ -22,8 +22,9 @@ public class Keter extends Anomalia implements AlertaBrecha {
     private int nivelAmenaza;
     private int brechasHistoricas;
 
-    public Keter(String nombreColoquial, int anioPrimRetro, int celContencion, int nivelAmenaza, int brechasHistoricas) {
-        super(nombreColoquial, anioPrimRetro, celContencion);
+    public Keter(String nombreColoquial, int anioPrimRetro, int celContencion, String codigo, String estado,
+                 String tipoSitio, int numSitio, int nivelAmenaza, int brechasHistoricas) {
+        super(nombreColoquial, anioPrimRetro, celContencion, codigo, estado, tipoSitio, numSitio);
         setNivelAmenaza(nivelAmenaza);
         setBrechasHistoricas(brechasHistoricas);
     }

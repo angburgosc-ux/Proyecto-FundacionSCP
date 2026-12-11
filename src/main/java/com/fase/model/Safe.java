@@ -22,8 +22,9 @@ public class Safe extends Anomalia {
     private String tipoAlmacenamiento;
     private int inspeccionesPorMes;
 
-    public Safe(String nombreColoquial, int anioPrimRetro, int celContencion, String tipoAlmacenamiento, int inspeccionesPorMes) {
-        super(nombreColoquial, anioPrimRetro, celContencion);
+    public Safe(String nombreColoquial, int anioPrimRetro, int celContencion, String codigo, String estado,
+                String tipoSitio, int numSitio, String tipoAlmacenamiento, int inspeccionesPorMes) {
+        super(nombreColoquial, anioPrimRetro, celContencion, codigo, estado, tipoSitio, numSitio);
         setTipoAlmacenamiento(tipoAlmacenamiento);
         setInspeccionesPorMes(inspeccionesPorMes);
     }

@@ -48,9 +48,11 @@ public class MainController {
 
     @FXML
     private void initialize() {
-        // Código, sitio y estado se conectan cuando estén en la clase Anomalia
+        colCodigo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCodigo()));
         colTipo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTipo()));
         colNombre.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNombreColoquial()));
+        colSitio.setCellValueFactory(c -> new SimpleStringProperty(describirSitio(c.getValue())));
+        colEstado.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEstado()));
         colCosto.setCellValueFactory(c ->
                 new SimpleStringProperty(formatearCosto(c.getValue().calcularCostoMantencionMensual())));
         colAlerta.setCellValueFactory(c -> new SimpleStringProperty(textoAlerta(c.getValue())));
@@ -125,6 +127,7 @@ public class MainController {
 
             FormularioController formulario = loader.getController();
             formulario.setSitios(sitios);
+            formulario.setAnomaliasRegistradas(anomalias);
             if (aEditar == null) {
                 ventana.setTitle("Registrar anomalía");
             } else {
@@ -139,8 +142,7 @@ public class MainController {
         }
     }
 
-    // RF3: muestra solo las anomalías cuyo nombre contiene el texto buscado
-    // (cuando Anomalia tenga código y sitio, también se busca por ellos)
+    // RF3: muestra solo las anomalías cuyo código, sitio o nombre contiene el texto buscado
     private void filtrarTabla() {
         String texto = txtBuscar.getText().trim().toLowerCase();
         if (texto.isEmpty()) {
@@ -149,7 +151,10 @@ public class MainController {
         }
         ObservableList<Anomalia> resultado = FXCollections.observableArrayList();
         for (Anomalia anomalia : anomalias) {
-            if (anomalia.getNombreColoquial().toLowerCase().contains(texto)) {
+            boolean coincideCodigo = anomalia.getCodigo().toLowerCase().contains(texto);
+            boolean coincideSitio = describirSitio(anomalia).toLowerCase().contains(texto);
+            boolean coincideNombre = anomalia.getNombreColoquial().toLowerCase().contains(texto);
+            if (coincideCodigo || coincideSitio || coincideNombre) {
                 resultado.add(anomalia);
             }
         }
@@ -164,8 +169,19 @@ public class MainController {
         return "—";
     }
 
+    // C4: muestra el sitio de la anomalía; si está en la lista de sitios, también con su nombre
+    private String describirSitio(Anomalia anomalia) {
+        for (SitioContencion sitio : sitios) {
+            if (sitio.getNumero() == anomalia.getNumSitio()
+                    && sitio.getTipoInstalacion().equals(anomalia.getTipoSitio())) {
+                return sitio.toString();
+            }
+        }
+        return anomalia.getTipoSitio() + "-" + anomalia.getNumSitio();
+    }
+
     private String describir(Anomalia anomalia) {
-        return anomalia.getNombreColoquial() + " (" + anomalia.getTipo() + ")";
+        return anomalia.getCodigo() + " " + anomalia.getNombreColoquial() + " (" + anomalia.getTipo() + ")";
     }
 
     private String formatearCosto(double costo) {

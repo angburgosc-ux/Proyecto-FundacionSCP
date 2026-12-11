@@ -28,10 +28,10 @@ CREATE TABLE tipo_anomalia (
                                nombre_coloquial      VARCHAR(40)      NOT NULL,
                                anio_primer_registro  INT              NOT NULL,
                                celda_contencion      INT              NOT NULL,
-                               codigo                VARCHAR(40)      NOT NULL,
+                               codigo                VARCHAR(7)       NOT NULL,
                                estado                VARCHAR(40)      NOT NULL,
-                               tipo_sitio             VARCHAR(40)      NOT NULL,
-                               num_sitio              INT              NOT NULL,
+                               tipo_sitio            VARCHAR(40)      NOT NULL,
+                               num_sitio             INT              NOT NULL,
                                tipo_almacenamiento   VARCHAR(30)      NULL,
                                inspeccion_mes        INT              NULL,
                                conten_actual         BOOLEAN          NULL,
@@ -43,6 +43,8 @@ CREATE TABLE tipo_anomalia (
 
                                CONSTRAINT pk_anomalia PRIMARY KEY (id),
                                CONSTRAINT fk_anomalia_tipo FOREIGN KEY (id_tipo) REFERENCES anomalia (id_tipo),
+-- C5: el codigo SCP no se puede repetir
+                               CONSTRAINT uq_codigo UNIQUE (codigo),
 
 -- Aqui ingresamos las restricciones de los datos que se ingresaran el la tabla tipo_anomalia
 
@@ -52,11 +54,11 @@ CREATE TABLE tipo_anomalia (
                                                                                                 'Cámara sellada',
                                                                                                 'Casillero')),
                                CONSTRAINT re_estado CHECK (estado IN ('Detectada',
-                                                                     ' En investigación',
-                                                                     'Bajo contención ',
-                                                                     'Neutralizada ')),
+                                                                     'En investigación',
+                                                                     'Bajo contención',
+                                                                     'Neutralizada')),
                                CONSTRAINT re_tipo_sitio CHECK (tipo_sitio IN ('Sitio',
-                                                                           ' Área',)),
+                                                                           'Área')),
 
                                CONSTRAINT re_num_sitio CHECK (num_sitio BETWEEN 1 AND 99),
 
